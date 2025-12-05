@@ -1,0 +1,55 @@
+{
+    "version": 1,
+    "name": "VR",
+    "maps": [
+        {
+            "name": "VR_ActionMap",
+            "id": "5ffd2384-3bff-4f39-abc2-deb02fa429b8",
+            "actions": [
+                {
+                    "name": "Rep",
+                    "type": "Button",
+                    "id": "e5fc3b89-51d0-437b-afec-235c0ac9c27b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Att",
+                    "type": "Button",
+                    "id": "dd5cc122-61bc-4cf4-b647-2c901206c77c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "82974590-cc17-4330-8d3d-6b5924bcc9db",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Rep",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fa384b78-73ec-4842-9524-2929f2fd36f7",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Att",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
