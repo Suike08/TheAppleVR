@@ -58,3 +58,4 @@ public class FadeManager : MonoBehaviour
         SceneManager.LoadScene(sceneName);
     }
 }
+
