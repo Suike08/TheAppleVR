@@ -29,7 +29,7 @@
                 {
                     "name": "",
                     "id": "82974590-cc17-4330-8d3d-6b5924bcc9db",
-                    "path": "",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
