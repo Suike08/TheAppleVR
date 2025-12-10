@@ -7,7 +7,25 @@
             "id": "5ffd2384-3bff-4f39-abc2-deb02fa429b8",
             "actions": [
                 {
-                    "name": "Rep",
+                    "name": "Right_Rep",
+                    "type": "Button",
+                    "id": "936cf9f9-4642-4b46-a94c-2c84ac5c9913",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Right_Att",
+                    "type": "Button",
+                    "id": "361b811c-dad9-43d2-8bf5-6d8026742530",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Left_Rep",
                     "type": "Button",
                     "id": "e5fc3b89-51d0-437b-afec-235c0ac9c27b",
                     "expectedControlType": "",
@@ -16,7 +34,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Att",
+                    "name": "Left_Att",
                     "type": "Button",
                     "id": "dd5cc122-61bc-4cf4-b647-2c901206c77c",
                     "expectedControlType": "",
@@ -29,22 +47,44 @@
                 {
                     "name": "",
                     "id": "82974590-cc17-4330-8d3d-6b5924bcc9db",
-                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "path": "<XRController>{LeftHand}/{TriggerButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Rep",
+                    "action": "Left_Rep",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "fa384b78-73ec-4842-9524-2929f2fd36f7",
+                    "path": "<XRController>{LeftHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Left_Att",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a43a3e79-8289-4cda-9084-88a3f781a0bc",
                     "path": "",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Att",
+                    "action": "Right_Rep",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a373ccad-4df3-4e51-af68-5ed80fccae4d",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Right_Att",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
