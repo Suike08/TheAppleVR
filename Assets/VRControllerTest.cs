@@ -49,7 +49,12 @@ public class VRControllerTest : MonoBehaviour
             rb.linearVelocity = xrOrigin.forward * 2.0f;
             Debug.Log("Trigger pressed, moving forward");
         }
+        
+        if (m_StickInput.ReadValue().x > 0.1)
+        {             rb.linearVelocity = xrOrigin.right * 2.0f;
+            Debug.Log("Thumbstick moved, moving right");
+        }
 
-       
+
     }
 }

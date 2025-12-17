@@ -3,40 +3,67 @@
     "name": "VR",
     "maps": [
         {
-            "name": "VR_ActionMap",
-            "id": "5ffd2384-3bff-4f39-abc2-deb02fa429b8",
+            "name": "VR_IA",
+            "id": "d0b2e2d4-a11d-448e-bbdb-c232a8ff135c",
             "actions": [
                 {
-                    "name": "Right_Rep",
+                    "name": "XR_PrimaryButtonR",
                     "type": "Button",
-                    "id": "936cf9f9-4642-4b46-a94c-2c84ac5c9913",
+                    "id": "9babb17e-74a7-4135-98f1-9a5304dd8f25",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Right_Att",
+                    "name": "XR_SecondaryButtonR",
                     "type": "Button",
-                    "id": "361b811c-dad9-43d2-8bf5-6d8026742530",
+                    "id": "cefeaec0-d411-4e38-95f6-bbea9ca829b6",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Left_Rep",
+                    "name": "XR_PrimaryButtonL",
                     "type": "Button",
-                    "id": "e5fc3b89-51d0-437b-afec-235c0ac9c27b",
+                    "id": "994bd3ef-f407-42c6-a014-7108af17fbd5",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Left_Att",
+                    "name": "XR_SecondaryButtonL",
                     "type": "Button",
-                    "id": "dd5cc122-61bc-4cf4-b647-2c901206c77c",
+                    "id": "ac96fc26-05da-4bd7-bbb8-908220f3bfb4",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "XR_MenuButton",
+                    "type": "Button",
+                    "id": "6d639e8a-12fc-4503-8e13-62cc91641ca9",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "XR_ThumbstickR",
+                    "type": "Button",
+                    "id": "8192388b-2fd9-4e09-b652-a7b86eef98ce",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "XR_ThumbstickL",
+                    "type": "Button",
+                    "id": "4caa1656-fd0e-4297-9f48-20b3c0c1b802",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -46,45 +73,78 @@
             "bindings": [
                 {
                     "name": "",
-                    "id": "82974590-cc17-4330-8d3d-6b5924bcc9db",
-                    "path": "<XRController>{LeftHand}/{TriggerButton}",
+                    "id": "8f362e9b-0192-45fc-8aeb-aaa183e0e65e",
+                    "path": "<XRController>{RightHand}/{PrimaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Left_Rep",
+                    "action": "XR_PrimaryButtonR",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "fa384b78-73ec-4842-9524-2929f2fd36f7",
-                    "path": "<XRController>{LeftHand}/{TriggerButton}",
+                    "id": "274f5ba1-8e10-41ac-9321-48ef0e43ad23",
+                    "path": "<XRController>{RightHand}/{SecondaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Left_Att",
+                    "action": "XR_SecondaryButtonR",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "a43a3e79-8289-4cda-9084-88a3f781a0bc",
-                    "path": "",
+                    "id": "2b7ae714-0e11-4f79-aaf3-3b3932721135",
+                    "path": "<XRController>{LeftHand}/{PrimaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Right_Rep",
+                    "action": "XR_PrimaryButtonL",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "a373ccad-4df3-4e51-af68-5ed80fccae4d",
-                    "path": "",
+                    "id": "1f27c1ea-5517-4451-aaa2-7322e103e231",
+                    "path": "<XRController>{LeftHand}/{SecondaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Right_Att",
+                    "action": "XR_SecondaryButtonL",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ec410bdd-6453-438a-85a5-68d37f06efe8",
+                    "path": "<XRController>{LeftHand}/{MenuButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "XR_MenuButton",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2c5a8db2-0878-4720-bc9c-99d0b226ecf4",
+                    "path": "<XRController>{RightHand}/{Primary2DAxisClick}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "XR_ThumbstickR",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8c257da4-36bd-47ed-bf7f-2a0a84c517bc",
+                    "path": "<XRController>{LeftHand}/{Primary2DAxisClick}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "XR_ThumbstickL",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
