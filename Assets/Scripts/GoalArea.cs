@@ -7,7 +7,12 @@ public class GoalArea : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("pullObj"))
+        //if (other.CompareTag("pullObj"))
+        //{
+        //    fadeManager.FadeAndLoad(nextScene);
+        //}
+
+        if (other.CompareTag("Player"))
         {
             fadeManager.FadeAndLoad(nextScene);
         }
