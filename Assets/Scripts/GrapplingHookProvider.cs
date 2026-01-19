@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.XR.CoreUtils;
-using UnityEngine.XR.Interaction.Toolkit;
+
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 
@@ -10,22 +10,22 @@ public class GrapplingHookProvider : LocomotionProvider
 
 
     [Header("Settings")]
-    public GameObject hookPrefab;          // ƒtƒbƒN’e‚ÌPrefab
-    public float launchForce = 30.0f;      // ’e‚Ì”­Ë‘¬“x
-    public float pullForce = 20.0f;        // ˆø—Í‰Á‘¬
-    public float drag = 1.0f;              // ‹ó‹C’ïR
-    public float maxDistance = 50.0f;      // ƒtƒbƒN‚ª“Í‚­Å‘å‹——£
-    public float stopDistance = 1.0f;      // –Ú•W‚Ì‰½ƒ[ƒgƒ‹è‘O‚Å~‚Ü‚é‚©
-    public LayerMask hookableLayers;       // ƒtƒbƒN‚ªh‚³‚éƒIƒuƒWƒFƒNƒg‚ÌƒŒƒCƒ„[
+    public GameObject hookPrefab;          // ï¿½tï¿½bï¿½Nï¿½eï¿½ï¿½Prefab
+    public float launchForce = 30.0f;      // ï¿½eï¿½Ì”ï¿½ï¿½Ë‘ï¿½ï¿½x
+    public float pullForce = 20.0f;        // ï¿½ï¿½ï¿½Í‰ï¿½ï¿½ï¿½
+    public float drag = 1.0f;              // ï¿½ï¿½Cï¿½ï¿½R
+    public float maxDistance = 50.0f;      // ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½Í‚ï¿½ï¿½Å‘å‹—ï¿½ï¿½
+    public float stopDistance = 1.0f;      // ï¿½Ú•Wï¿½Ì‰ï¿½ï¿½ï¿½ï¿½[ï¿½gï¿½ï¿½ï¿½ï¿½Oï¿½Å~ï¿½Ü‚é‚©
+    public LayerMask hookableLayers;       // ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½hï¿½ï¿½ï¿½ï¿½Iï¿½uï¿½Wï¿½Fï¿½Nï¿½gï¿½Ìƒï¿½ï¿½Cï¿½ï¿½ï¿½[
 
 
     [Header("Controller")]
     public Transform firePoint;
-    public Transform rightControllerTransform; // ‰EƒRƒ“ƒgƒ[ƒ‰[‚ÌˆÊ’uiƒ[ƒv‚Ìn“_j
-    public LineRenderer lineRenderer;          // ƒ[ƒv•`‰æ—pƒRƒ“ƒ|[ƒlƒ“ƒg
+    public Transform rightControllerTransform; // ï¿½Eï¿½Rï¿½ï¿½ï¿½gï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½[ï¿½ÌˆÊ’uï¿½iï¿½ï¿½ï¿½[ï¿½vï¿½Ìnï¿½_ï¿½j
+    public LineRenderer lineRenderer;          // ï¿½ï¿½ï¿½[ï¿½vï¿½`ï¿½ï¿½pï¿½Rï¿½ï¿½ï¿½|ï¿½[ï¿½lï¿½ï¿½ï¿½g
 
     [SerializeField]    
-    private InputActionProperty gripAction;    // Gripƒ{ƒ^ƒ“iƒTƒuƒgƒŠƒK[j
+    private InputActionProperty gripAction;    // Gripï¿½{ï¿½^ï¿½ï¿½ï¿½iï¿½Tï¿½uï¿½gï¿½ï¿½ï¿½Kï¿½[ï¿½j
 
 
     private CharacterController characterController;
@@ -33,12 +33,12 @@ public class GrapplingHookProvider : LocomotionProvider
     private XROriginMovement movement = new XROriginMovement();
 
 
-    // ƒtƒbƒN‚Ìó‘ÔŠÇ—
+    // ï¿½tï¿½bï¿½Nï¿½Ìï¿½ÔŠÇ—ï¿½
     private enum HookState { None, Fired, Hooked, Momentum}
     private HookState currentState = HookState.None;
 
-    private GameObject currentHookInstance; // Œ»İ”ò‚ñ‚Å‚¢‚éƒtƒbƒN‚ÌƒCƒ“ƒXƒ^ƒ“ƒX
-    private Vector3 hookedTargetPosition;   // ƒtƒbƒN‚ªh‚³‚Á‚½ˆÊ’u
+    private GameObject currentHookInstance; // ï¿½ï¿½ï¿½İ”ï¿½ï¿½Å‚ï¿½ï¿½ï¿½tï¿½bï¿½Nï¿½ÌƒCï¿½ï¿½ï¿½Xï¿½^ï¿½ï¿½ï¿½X
+    private Vector3 hookedTargetPosition;   // ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½hï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê’u
 
     private Vector3 currentVelocity;
 
@@ -54,7 +54,7 @@ public class GrapplingHookProvider : LocomotionProvider
 
     protected  void Start()
     {
-        // XR Origin‚É‚ ‚éCharacterController‚ğæ“¾
+        // XR Originï¿½É‚ï¿½ï¿½ï¿½CharacterControllerï¿½ï¿½ï¿½æ“¾
         if (mediator != null && mediator.xrOrigin != null)
         {
             characterController = mediator.xrOrigin.GetComponent<CharacterController>();
@@ -64,10 +64,10 @@ public class GrapplingHookProvider : LocomotionProvider
 
     void Update()
     {
-        // Œ»İ‚Ìó‘Ô‚ğŠm”F
+        // ï¿½ï¿½ï¿½İ‚Ìï¿½Ô‚ï¿½ï¿½mï¿½F
         if (locomotionState != LocomotionState.Idle)
         {
-            Debug.Log($"Œ»İ‚ÌƒXƒe[ƒg: {locomotionState}");
+            Debug.Log($"ï¿½ï¿½ï¿½İ‚ÌƒXï¿½eï¿½[ï¿½g: {locomotionState}");
         }
         if (gripAction.action.WasPerformedThisFrame()) ShootHook();
         if (gripAction.action.WasReleasedThisFrame()) ReleaseHook();
@@ -84,12 +84,12 @@ public class GrapplingHookProvider : LocomotionProvider
                 {
                     hookedTargetPosition = currentHookInstance.transform.position;
                     UpdateRopeVisual(hookedTargetPosition);
-                    ProcessHookMovement(); // ˆø‚Á’£‚èˆÚ“®
+                    ProcessHookMovement(); // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú“ï¿½
                 }
                 break;
 
             case HookState.Momentum:
-                ProcessMomentumMovement(); // —£‚µ‚½Œã‚ÌŠµ«ˆÚ“®
+                ProcessMomentumMovement(); // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÌŠï¿½ï¿½ï¿½ï¿½Ú“ï¿½
                 break;
         }
 
@@ -108,7 +108,10 @@ public class GrapplingHookProvider : LocomotionProvider
         if (projectile != null)
         {
             Vector3 launchVelocity = firePoint.forward * launchForce;
-            projectile.Initialize(this, hookableLayers, launchVelocity);
+           
+            
+            //
+            //projectile.Initialize(this, hookableLayers, launchVelocity);
         }
 
         currentState = HookState.Fired;
@@ -119,7 +122,7 @@ public class GrapplingHookProvider : LocomotionProvider
     {
         if (currentState == HookState.Hooked)
         {
-            // ƒtƒbƒNó‘Ô‚©‚ç—£‚µ‚½‚çuŠµ«ˆÚ“®ƒ‚[ƒhv‚ÖˆÚs
+            // ï¿½tï¿½bï¿½Nï¿½ï¿½Ô‚ï¿½ï¿½ç—£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½Ú“ï¿½ï¿½ï¿½ï¿½[ï¿½hï¿½vï¿½ÖˆÚs
             currentState = HookState.Momentum;
         }
         else
@@ -133,7 +136,7 @@ public class GrapplingHookProvider : LocomotionProvider
     void ResetHookState()
     {
         currentState = HookState.None;
-        if (TryEndLocomotion()) { } // ƒƒRƒ‚[ƒVƒ‡ƒ“I—¹
+        if (TryEndLocomotion()) { } // ï¿½ï¿½ï¿½Rï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½Iï¿½ï¿½
     }
 
     public void OnHookHit(Vector3 hitPosition)
@@ -144,7 +147,7 @@ public class GrapplingHookProvider : LocomotionProvider
         currentState = HookState.Hooked;
         hookedTargetPosition = hitPosition;
 
-        // h‚³‚Á‚½uŠÔACharacterController‚Ì‘¬“x‚ğˆø‚«Œp‚®
+        // ï¿½hï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½uï¿½ÔACharacterControllerï¿½Ì‘ï¿½ï¿½xï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½pï¿½ï¿½
         if (characterController != null)
         {
             currentVelocity = characterController.velocity;
@@ -160,7 +163,7 @@ public class GrapplingHookProvider : LocomotionProvider
         if (currentState == HookState.Fired) ResetHookState();
     }
 
-    // ƒtƒbƒN’†‚ÌˆÚ“®ˆ—i‰Á‘¬•û®j
+    // ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½ÌˆÚ“ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½iï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½j
     void ProcessHookMovement()
     {
         if (TryPrepareLocomotion() && TryStartLocomotionImmediately())
@@ -170,74 +173,74 @@ public class GrapplingHookProvider : LocomotionProvider
             Vector3 directionToTarget = hookedTargetPosition - myPos;
             float distance = directionToTarget.magnitude;
 
-            // ƒ^[ƒQƒbƒg•ûŒü‚Ö‚ÌƒxƒNƒgƒ‹i³‹K‰»j
+            // ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½ï¿½ï¿½ï¿½ï¿½Ö‚Ìƒxï¿½Nï¿½gï¿½ï¿½ï¿½iï¿½ï¿½ï¿½Kï¿½ï¿½ï¿½j
             Vector3 forceDir = directionToTarget.normalized * pullForce;
 
-            //uŒ»İ‚Ì‘¬“x + ˆø‚Á’£‚é—Ív‚ÉŒü‚©‚Á‚ÄAŠÔ‚ğ‚©‚¯‚Ä‹ß‚Ã‚¯‚é
+            //ï¿½uï¿½ï¿½ï¿½İ‚Ì‘ï¿½ï¿½x + ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ívï¿½ÉŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÄAï¿½ï¿½ï¿½Ô‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä‹ß‚Ã‚ï¿½ï¿½ï¿½
             currentVelocity = Vector3.Lerp(currentVelocity, currentVelocity + forceDir, Time.deltaTime * 2.0f);
-            // ‹ó‹C’ïRi‘¬“x‚ª–³ŒÀ‚Éã‚ª‚ç‚È‚¢‚æ‚¤‚ÉŒ¸‘¬‚³‚¹‚éj
+            // ï¿½ï¿½Cï¿½ï¿½Rï¿½iï¿½ï¿½ï¿½xï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Éã‚ªï¿½ï¿½È‚ï¿½ï¿½æ‚¤ï¿½ÉŒï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½j
             currentVelocity *= (1f - drag * Time.deltaTime);
 
-            // ˆÚ“®‹——£‚ªƒ^[ƒQƒbƒg‚ğ’´‚¦‚»‚¤‚Èê‡‚Ì§ŒäiŠÈˆÕ“Ij
+            // ï¿½Ú“ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½ğ’´‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Èê‡ï¿½Ìï¿½ï¿½ï¿½iï¿½ÈˆÕ“Iï¿½j
             if (distance < stopDistance && Vector3.Dot(currentVelocity, forceDir) > 0)
             {
-                // ƒ^[ƒQƒbƒg•t‹ß‚Å‘¬“x‚ğŠÉ‚ß‚é“™‚Ìˆ—‚ğ“ü‚ê‚é‚©A
-                // ‚ ‚é‚¢‚Í‚»‚Ì‚Ü‚Ü’Ê‚è‰ß‚¬‚³‚¹‚éiƒ^[ƒUƒ“ƒAƒNƒVƒ‡ƒ“‚È‚ç’Ê‚è‰ß‚¬‚é‚Ì‚ª³‰ğj
+                // ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½tï¿½ß‚Å‘ï¿½ï¿½xï¿½ï¿½ï¿½É‚ß‚é“™ï¿½Ìï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½é‚©ï¿½A
+                // ï¿½ï¿½ï¿½é‚¢ï¿½Í‚ï¿½ï¿½Ì‚Ü‚Ü’Ê‚ï¿½ß‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½iï¿½^ï¿½[ï¿½Uï¿½ï¿½ï¿½Aï¿½Nï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½È‚ï¿½Ê‚ï¿½ß‚ï¿½ï¿½ï¿½Ì‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½j
             }
 
-            // d—Í‚ğ–³Œø‰»
+            // ï¿½dï¿½Í‚ğ–³Œï¿½ï¿½ï¿½
             if (gravityProvider != null) gravityProvider.ResetFallForce();
 
 
             movement.motion = currentVelocity * Time.deltaTime;
 
 
-            // ˆÚ“®‚Ì“K—p
+            // ï¿½Ú“ï¿½ï¿½Ì“Kï¿½p
             if (!TryQueueTransformation(movement))
             {
-                Debug.LogWarning("“®‚©‚È‚¢Œ´ˆö: ˆÚ“®ƒf[ƒ^‚Ì“o˜^(Queue)‚É¸”s‚µ‚Ü‚µ‚½B");
+                Debug.LogWarning("ï¿½ï¿½ï¿½ï¿½ï¿½È‚ï¿½ï¿½ï¿½ï¿½ï¿½: ï¿½Ú“ï¿½ï¿½fï¿½[ï¿½^ï¿½Ì“oï¿½^(Queue)ï¿½Éï¿½ï¿½sï¿½ï¿½ï¿½Ü‚ï¿½ï¿½ï¿½ï¿½B");
             }
 
 
         }
     }
 
-    // ƒtƒbƒN‰ğœŒã‚ÌŠµ«ˆÚ“®
+    // ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÌŠï¿½ï¿½ï¿½ï¿½Ú“ï¿½
     void ProcessMomentumMovement()
     {
-        // ƒƒRƒ‚[ƒVƒ‡ƒ“‚Ì€”õ
+        // ï¿½ï¿½ï¿½Rï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½Ìï¿½ï¿½ï¿½
         if (!TryPrepareLocomotion())
         {
-            Debug.LogWarning(" ƒtƒbƒN‰ğœŒãLocomotion‚Ì€”õ(Prepare)‚É¸”s‚µ‚Ü‚µ‚½B");
+            Debug.LogWarning(" ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Locomotionï¿½Ìï¿½ï¿½ï¿½(Prepare)ï¿½Éï¿½ï¿½sï¿½ï¿½ï¿½Ü‚ï¿½ï¿½ï¿½ï¿½B");
             return;
         }
 
-        // ƒƒRƒ‚[ƒVƒ‡ƒ“‚ÌŠJniŒ ŒÀ‚Ìæ“¾j
+        // ï¿½ï¿½ï¿½Rï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½ÌŠJï¿½nï¿½iï¿½ï¿½ï¿½ï¿½ï¿½Ìæ“¾ï¿½j
         if (!TryStartLocomotionImmediately())
         {
-            Debug.LogWarning(" ƒtƒbƒN‰ğœŒãLocomotion‚ÌŠJn(Start)‚É¸”s‚µ‚Ü‚µ‚½B‘¼‚ÌˆÚ“®‹@”\iContinuous Move‚È‚Çj‚ª×–‚‚µ‚Ä‚¢‚é‰Â”\«‚ª‚ ‚è‚Ü‚·B");
+            //Debug.LogWarning(" ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Locomotionï¿½ÌŠJï¿½n(Start)ï¿½Éï¿½ï¿½sï¿½ï¿½ï¿½Ü‚ï¿½ï¿½ï¿½ï¿½Bï¿½ï¿½ï¿½ÌˆÚ“ï¿½ï¿½@ï¿½\ï¿½iContinuous Moveï¿½È‚Çjï¿½ï¿½ï¿½×–ï¿½ï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½Â”\ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü‚ï¿½ï¿½B");
             return;
         }
-        // d—Í‚ğ©‘O‚Å‰ÁZ
+        // ï¿½dï¿½Í‚ï¿½ï¿½ï¿½ï¿½Oï¿½Å‰ï¿½ï¿½Z
         currentVelocity += Physics.gravity * Time.deltaTime;
 
-            // ‹ó‹C’ïR
+            // ï¿½ï¿½Cï¿½ï¿½R
             currentVelocity *= (1f - (drag * 0.5f) * Time.deltaTime);
 
             movement.motion = currentVelocity * Time.deltaTime;
         if (!TryQueueTransformation(movement))
         {
-            Debug.LogWarning("“®‚©‚È‚¢Œ´ˆö: ˆÚ“®ƒf[ƒ^‚Ì“o˜^(Queue)‚É¸”s‚µ‚Ü‚µ‚½B");
+            Debug.LogWarning("ï¿½ï¿½ï¿½ï¿½ï¿½È‚ï¿½ï¿½ï¿½ï¿½ï¿½: ï¿½Ú“ï¿½ï¿½fï¿½[ï¿½^ï¿½Ì“oï¿½^(Queue)ï¿½Éï¿½ï¿½sï¿½ï¿½ï¿½Ü‚ï¿½ï¿½ï¿½ï¿½B");
         }
-        // Ú’n‚µ‚½‚çŠµ«ƒ‚[ƒhI—¹
+        // ï¿½Ú’nï¿½ï¿½ï¿½ï¿½ï¿½çŠµï¿½ï¿½ï¿½ï¿½ï¿½[ï¿½hï¿½Iï¿½ï¿½
         if (characterController != null && characterController.isGrounded)
             {
-                // ’…’n‚µ‚½‚Ì‚Å’Êí‚Ì‘€ì‚É–ß‚·
+                // ï¿½ï¿½ï¿½nï¿½ï¿½ï¿½ï¿½ï¿½Ì‚Å’Êï¿½Ì‘ï¿½ï¿½ï¿½É–ß‚ï¿½
                 ResetHookState();
             }
             else
             {
-                // ‹ó’†‚È‚Ì‚ÅGravityProvider‚ÌŠ±Â‚ğ–h‚®
+                // ï¿½ó’†‚È‚Ì‚ï¿½GravityProviderï¿½ÌŠï¿½ï¿½Â‚ï¿½hï¿½ï¿½
                 if (gravityProvider != null) gravityProvider.ResetFallForce();
             }
         
