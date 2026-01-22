@@ -1936,12 +1936,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreReversedGraphics: 0
-  m_CheckFor2DOcclusion: 0
-  m_CheckFor3DOcclusion: 0
+  m_CheckFor2DOcclusion: 1
+  m_CheckFor3DOcclusion: 1
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 0
-  m_RaycastTriggerInteraction: 2
+  m_RaycastTriggerInteraction: 0
 --- !u!1001 &1938204262
 PrefabInstance:
   m_ObjectHideFlags: 0

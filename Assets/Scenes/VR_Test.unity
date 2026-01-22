@@ -1122,7 +1122,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fadeManager: {fileID: 20366102}
-  nextScene: Result
+  nextScene: Start
 --- !u!136 &611578090
 CapsuleCollider:
   m_ObjectHideFlags: 0

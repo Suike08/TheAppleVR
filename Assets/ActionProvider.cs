@@ -63,11 +63,11 @@ public class ActionProvider: LocomotionProvider
 
     void Update()
     {
-        // 1. フック操作 (Grip)
+        // フック操作 (Grip)
         if (gripAction.action.WasPerformedThisFrame()) ShootHook();
         if (gripAction.action.WasReleasedThisFrame()) ReleaseHook();
 
-        // 2. トリガー操作 (Trigger)
+        // トリガー操作 (Trigger)
         // 「保持中なら撃つ、そうでないなら自分が飛ぶ」
         if (triggerAction.action.WasPerformedThisFrame())
         {
@@ -77,11 +77,11 @@ public class ActionProvider: LocomotionProvider
             }
             else
             {
-                RecoilJump(); // 自分が飛ぶ (RepulseProviderの処理)
+                RecoilJump(); // 自分が飛ぶ
             }
         }
 
-        // 3. ステートごとの継続処理
+        // ステートごとの継続処理
         switch (currentState)
         {
             case HookState.Fired:
@@ -137,12 +137,12 @@ public class ActionProvider: LocomotionProvider
 
         if (rightControllerTransform == null || gravityProvider == null) return;
 
-        // 1. ロコモーション開始
+        // ロコモーション開始
         if (TryPrepareLocomotion())
         {
             if (TryStartLocomotionImmediately())
             {
-                // 2. 落下リセット & ベクトル計算
+                // 落下リセット & ベクトル計算
                 gravityProvider.ResetFallForce();
 
                 // コントローラーの逆方向へ飛ぶ
@@ -154,7 +154,7 @@ public class ActionProvider: LocomotionProvider
                 // Impulse移動
                 movement.motion = recoilVector;
 
-                // 3. 移動実行
+                // 移動実行
                 TryQueueTransformation(movement);
 
                 // 飛んだ後は「慣性モード」に移行して、空中で自然に減速・着地できるようにする
@@ -206,7 +206,7 @@ public class ActionProvider: LocomotionProvider
         }
     }
 
-    // 古いシグネチャの互換性用
+   
     public void OnHookHit(Vector3 hitPosition) {
 
         // 引数がない場合は「ただの壁」とみなして処理する
