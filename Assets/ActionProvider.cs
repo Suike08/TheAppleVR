@@ -5,46 +5,43 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 
-public class ActionProvider: LocomotionProvider
+public class ActionProvider : LocomotionProvider
 {
     [Header("Hook Settings")]
     public GameObject hookPrefab;
     public float launchForce = 30.0f;
-    public float pullForce = 20.0f;
-    public float drag = 1.0f;
+    public float pullForce = 50.0f; // 牽引の強さ
+    public float drag = 1.5f;      // 空気抵抗
     public float maxDistance = 50.0f;
     public LayerMask hookableLayers;
 
     [Header("Reel & Shot Settings")]
-    public float reelSpeed = 15.0f; // 引き寄せ速度
-    public float shotForce = 40.0f; // 掴んだ弾を撃つ速度
+    public float reelSpeed = 15.0f;
+    public float shotForce = 40.0f;
 
     [Header("Repulse (Recoil) Settings")]
-    public float repulseForce = 50.0f; // 何も持っていない時に自分が飛ぶ強さ
+    public float repulseForce = 30.0f;
 
     [Header("Controller")]
     public Transform firePoint;
-    public Transform rightControllerTransform; // 右手コントローラーの位置（反動の方向計算用）
+    public Transform rightControllerTransform;
     public LineRenderer lineRenderer;
 
     [Header("Input")]
-    [SerializeField]
-    private InputActionProperty gripAction;    // フック発射 (Grip)
-    [SerializeField]
-    private InputActionProperty triggerAction; // 射出 / リパルション (Trigger)
+    [SerializeField] private InputActionProperty gripAction;
+    [SerializeField] private InputActionProperty triggerAction;
 
     private CharacterController characterController;
     private GravityProvider gravityProvider;
     private XROriginMovement movement = new XROriginMovement();
 
-    // ステート管理
-    private enum HookState { None, Fired, Hooked, Momentum, Reeling, Holding }
+    private enum HookState { None, Fired, Hooked, Momentum, Reeling, Holding,Missed }
     private HookState currentState = HookState.None;
 
     private GameObject currentHookInstance;
     private Vector3 hookedTargetPosition;
-    private Vector3 currentVelocity;
-    private RepulseBullet targetBullet; // 掴んでいる弾
+    private Vector3 currentVelocity; // すべての移動はこの速度に集約される
+    private RepulseBullet targetBullet;
 
     protected override void Awake()
     {
@@ -63,218 +60,228 @@ public class ActionProvider: LocomotionProvider
 
     void Update()
     {
-        // フック操作 (Grip)
+        // Input
+        HandleInput();
+
+        // --- 物理計算フェーズ ---
+        Vector3 acceleration = Vector3.zero;
+
+        // 1. 各状態に応じた加速度・特殊処理
+        UpdateLogicByState(ref acceleration);
+
+        // 2. 共通物理（重力）
+        // フック中や保持中以外は重力を適用（GravityProviderと競合しないよう調整）
+        if (currentState == HookState.Momentum || currentState == HookState.None || currentState == HookState.Fired)
+        {
+            acceleration += Physics.gravity;
+        }
+
+        // 3. 速度の更新 (V = V0 + a*t)
+        currentVelocity += acceleration * Time.deltaTime;
+
+        // 4. 空気抵抗の適用 (速度の減衰)
+        currentVelocity *= (1f - drag * Time.deltaTime);
+
+        // 5. 移動の実行
+        
+        ApplyLocomotion();
+        
+        TryEndLocomotion();
+
+
+        // ビジュアル更新
+        UpdateVisuals();
+    }
+   
+
+    private void HandleInput()
+    {
         if (gripAction.action.WasPerformedThisFrame()) ShootHook();
         if (gripAction.action.WasReleasedThisFrame()) ReleaseHook();
 
-        // トリガー操作 (Trigger)
-        // 「保持中なら撃つ、そうでないなら自分が飛ぶ」
         if (triggerAction.action.WasPerformedThisFrame())
         {
-            if (currentState == HookState.Holding)
-            {
-                ShootHeldBullet(); // 弾を撃つ
-            }
-            else
-            {
-                RecoilJump(); // 自分が飛ぶ
-            }
+            if (currentState == HookState.Holding) ShootHeldBullet();
+            else RecoilJump();
         }
+    }
 
-        // ステートごとの継続処理
+    private void UpdateLogicByState(ref Vector3 acceleration)
+    {
         switch (currentState)
         {
-            case HookState.Fired:
-                if (currentHookInstance != null)
-                    UpdateRopeVisual(currentHookInstance.transform.position);
-                break;
-
             case HookState.Hooked:
-                if (currentHookInstance != null)
-                {
-                    hookedTargetPosition = currentHookInstance.transform.position;
-                    UpdateRopeVisual(hookedTargetPosition);
-                    ProcessHookMovement();
-                }
+                // プレイヤーからフック点への方向
+                Vector3 toTarget = hookedTargetPosition - mediator.xrOrigin.transform.position;
+                // 距離が遠いほど強く引く、あるいは一定の力で引く
+                acceleration += toTarget.normalized * pullForce;
+
                 break;
 
-            case HookState.Reeling: // 引き寄せ中
-                if (targetBullet != null)
-                {
-                    ProcessReelingObject();
-                    UpdateRopeVisual(targetBullet.transform.position);
-                }
+            case HookState.Reeling:
+                ProcessReelingObject();
                 break;
 
-            case HookState.Holding: // 保持中
+            case HookState.Holding:
                 if (targetBullet != null)
                 {
-                    if (lineRenderer != null) lineRenderer.enabled = false;
                     targetBullet.transform.position = firePoint.position;
                     targetBullet.transform.rotation = firePoint.rotation;
                 }
+                currentVelocity = Vector3.zero; // 保持中は自分は停止（必要に応じて）
                 break;
 
             case HookState.Momentum:
-                ProcessMomentumMovement();
+                if (characterController != null && characterController.isGrounded)
+                    ResetHookState();
                 break;
         }
-
-       
-            TryEndLocomotion();
-        
     }
 
-    // --- Recoil Jump (RepulseProviderのロジック) ---
-    void RecoilJump()
+    private void ApplyLocomotion()
     {
-        // フック中などは誤爆防止のためキャンセルするか、あるいはフックを強制解除して飛ぶか選べます。
-        // 今回は「フック中でも強制的にキャンセルして飛ぶ」挙動にします。
-        if (currentState != HookState.None && currentState != HookState.Momentum)
-        {
-            ReleaseHook(); // フックを強制解除
-        }
+        // 速度がほぼゼロなら移動処理をスキップ
+        if (currentVelocity.sqrMagnitude < 0.005f && currentState == HookState.None) return;
 
-        if (rightControllerTransform == null || gravityProvider == null) return;
-
-        // ロコモーション開始
         if (TryPrepareLocomotion())
         {
             if (TryStartLocomotionImmediately())
             {
-                // 落下リセット & ベクトル計算
-                gravityProvider.ResetFallForce();
+                // 重力プロバイダーの落下速度をリセット（自前の速度計算で上書きするため）
+                if (gravityProvider != null) gravityProvider.ResetFallForce();
 
-                // コントローラーの逆方向へ飛ぶ
-                Vector3 recoilVector = -rightControllerTransform.forward * repulseForce;
-
-                // 慣性移動用に現在の速度も上書きする（フックの勢いなどをキャンセルして上書き）
-                currentVelocity = recoilVector;
-
-                // Impulse移動
-                movement.motion = recoilVector;
-
-                // 移動実行
+                movement.motion = currentVelocity * Time.deltaTime;
                 TryQueueTransformation(movement);
-
-                // 飛んだ後は「慣性モード」に移行して、空中で自然に減速・着地できるようにする
-                currentState = HookState.Momentum;
+            }
+            else
+            {
+                Debug.LogWarning("Locomotionの開始に失敗：他の移動機能と競合しています");
             }
         }
-        // RecoilJumpは一瞬の力なので、次のフレームからはMomentumに任せる
-        // ここではTryEndLocomotionを呼ばず、Updateの最後でMomentumとして処理させる
     }
 
-    // --- 以下、既存のフック関連ロジック ---
+    // --- 各アクションメソッド ---
+
+    void RecoilJump()
+    {
+        if (rightControllerTransform == null) return;
+
+        // 現在のフックをキャンセル
+        if (currentState == HookState.Hooked || currentState == HookState.Fired) ReleaseHook();
+
+        // 瞬間的な速度変化（インパルス）として適用
+        currentVelocity += -rightControllerTransform.forward * repulseForce;
+        currentState = HookState.Momentum;
+    }
 
     void ShootHook()
     {
         if (currentState != HookState.None && currentState != HookState.Momentum) return;
-        if (hookPrefab == null || firePoint == null) return;
-
-        if (currentHookInstance != null) Destroy(currentHookInstance);
 
         currentHookInstance = Instantiate(hookPrefab, firePoint.position, firePoint.rotation);
         HookProjectile projectile = currentHookInstance.GetComponent<HookProjectile>();
         if (projectile != null)
         {
-            Vector3 launchVelocity = firePoint.forward * launchForce;
-            projectile.Initialize(this, hookableLayers, launchVelocity);
+            projectile.Initialize(this, hookableLayers, firePoint.forward * launchForce);
         }
 
+
+        currentVelocity += currentVelocity;
+
+
+
+
+
+
+
         currentState = HookState.Fired;
-        if (lineRenderer != null) lineRenderer.enabled = true;
     }
 
     public void OnHookHit(GameObject hitObject, Vector3 hitPosition)
     {
         if (currentState != HookState.Fired) return;
 
-        RepulseBullet bullet = hitObject.GetComponent<RepulseBullet>();
-        if (bullet != null)
+
+
+        //RepulseBullet bullet = hitObject.GetComponent<RepulseBullet>();
+        //if (bullet != null)
+        //{
+        //    targetBullet = bullet;
+        //    targetBullet.OnGrabbed();
+        //    currentState = HookState.Reeling;
+        //    if (currentHookInstance != null) Destroy(currentHookInstance);
+        //}
+        
+        
+        // フック可能タグに当たった場合
+        if(hitObject.tag=="attObj")
         {
-            targetBullet = bullet;
-            targetBullet.OnGrabbed();
-            currentState = HookState.Reeling;
-            if (currentHookInstance != null) Destroy(currentHookInstance);
-        }
-        else
-        {
+            Debug.Log("Hook Hit : attObj");
+
             currentState = HookState.Hooked;
             hookedTargetPosition = hitPosition;
-            if (characterController != null) currentVelocity = characterController.velocity;
+            TryPrepareLocomotion();
+            TryStartLocomotionImmediately();
+
+            // 現在のCC速度を初期速度として継承
+            if (characterController != null)
+            {
+                currentVelocity = characterController.velocity;
+            }
+
         }
-    }
 
-   
-    public void OnHookHit(Vector3 hitPosition) {
-
-        // 引数がない場合は「ただの壁」とみなして処理する
-        if (currentState != HookState.Fired) return;
-
-        currentState = HookState.Hooked;
-        hookedTargetPosition = hitPosition;
-
-        if (characterController != null)
+        if (currentHookInstance != null)
         {
-            currentVelocity = characterController.velocity;
+            Destroy(currentHookInstance);
         }
     }
 
     public void OnHookMissed()
     {
-        if (currentState == HookState.Fired) ResetHookState();
+        // 発射中（Fired）に空振りしたならリセットする
+        if (currentState == HookState.Fired)
+        {
+            ResetHookState();
+        }
     }
 
     void ProcessReelingObject()
     {
-        if (targetBullet == null) { ResetHookState(); return; }
-        targetBullet.transform.position = Vector3.MoveTowards(
-            targetBullet.transform.position, firePoint.position, reelSpeed * Time.deltaTime);
+        if (targetBullet == null)
+        {
+            ResetHookState(); 
+            
+            return;
+        }
+        
+        targetBullet.transform.position = Vector3.MoveTowards(targetBullet.transform.position, firePoint.position, reelSpeed * Time.deltaTime);
 
-        if (Vector3.Distance(targetBullet.transform.position, firePoint.position) < 0.1f)
+        if (Vector3.Distance(targetBullet.transform.position, firePoint.position) < 0.2f)
         {
             currentState = HookState.Holding;
             targetBullet.transform.parent = firePoint;
-            targetBullet.transform.localPosition = Vector3.zero;
-            targetBullet.transform.localRotation = Quaternion.identity;
         }
     }
 
-    // 掴んでいる弾を撃つ
     void ShootHeldBullet()
     {
         if (targetBullet == null) return;
-
-        Vector3 shotVelocity = firePoint.forward * shotForce;
-        targetBullet.OnShot(shotVelocity);
-
+        targetBullet.OnShot(firePoint.forward * shotForce);
         targetBullet = null;
-        ResetHookState(); // 撃ったらIdleに戻る
+        ResetHookState();
     }
 
     void ReleaseHook()
     {
-        if (currentState == HookState.Holding)
+        if (currentState == HookState.Hooked) currentState = HookState.Momentum;
+        else if (currentState == HookState.Holding)
         {
-            if (targetBullet != null)
-            {
-                targetBullet.transform.parent = null;
-                targetBullet.Rb.isKinematic = false;
-                targetBullet = null;
-            }
+            if (targetBullet != null) { targetBullet.transform.parent = null; targetBullet.Rb.isKinematic = false; }
             ResetHookState();
         }
-        else if (currentState == HookState.Hooked)
-        {
-            currentState = HookState.Momentum;
-        }
-        else
-        {
-            ResetHookState();
-        }
+        else ResetHookState();
 
-        if (lineRenderer != null) lineRenderer.enabled = false;
         if (currentHookInstance != null) Destroy(currentHookInstance);
     }
 
@@ -282,50 +289,30 @@ public class ActionProvider: LocomotionProvider
     {
         currentState = HookState.None;
         targetBullet = null;
+        if (lineRenderer != null) lineRenderer.enabled = false;
         TryEndLocomotion();
     }
 
-    void ProcessHookMovement()
+    void UpdateVisuals()
     {
-        if (TryPrepareLocomotion() && TryStartLocomotionImmediately())
+        if (lineRenderer == null || !lineRenderer.enabled)
         {
-            Vector3 myPos = mediator.xrOrigin.transform.position;
-            Vector3 directionToTarget = hookedTargetPosition - myPos;
-            Vector3 pullVector = directionToTarget.normalized * pullForce;
-
-            currentVelocity = Vector3.Lerp(currentVelocity, currentVelocity + pullVector, Time.deltaTime * 3.0f);
-            currentVelocity *= (1f - drag * Time.deltaTime);
-
-            if (gravityProvider != null) gravityProvider.ResetFallForce();
-            movement.motion = currentVelocity * Time.deltaTime;
-            TryQueueTransformation(movement);
+            if (currentState == HookState.Fired || currentState == HookState.Hooked || currentState == HookState.Reeling)
+                lineRenderer.enabled = true;
+            else return;
         }
+
+        lineRenderer.SetPosition(0, firePoint.position);
+        if (currentState == HookState.Fired && currentHookInstance != null)
+            lineRenderer.SetPosition(1, currentHookInstance.transform.position);
+        else if (currentState == HookState.Hooked)
+            lineRenderer.SetPosition(1, hookedTargetPosition);
+        else if (currentState == HookState.Reeling && targetBullet != null)
+            lineRenderer.SetPosition(1, targetBullet.transform.position);
     }
 
-    void ProcessMomentumMovement()
+    public void VelocityZero()
     {
-        if (TryPrepareLocomotion() && TryStartLocomotionImmediately())
-        {
-            currentVelocity += Physics.gravity * Time.deltaTime;
-            currentVelocity *= (1f - (drag * 0.5f) * Time.deltaTime);
-            movement.motion = currentVelocity * Time.deltaTime;
-            TryQueueTransformation(movement);
-
-            if (characterController != null && characterController.isGrounded) ResetHookState();
-            else if (gravityProvider != null) gravityProvider.ResetFallForce();
-        }
-        else
-        {
-            TryEndLocomotion();
-        }
-    }
-
-    void UpdateRopeVisual(Vector3 targetPos)
-    {
-        if (lineRenderer != null && firePoint != null)
-        {
-            lineRenderer.SetPosition(0, firePoint.position);
-            lineRenderer.SetPosition(1, targetPos);
-        }
+        currentVelocity = Vector3.zero;
     }
 }

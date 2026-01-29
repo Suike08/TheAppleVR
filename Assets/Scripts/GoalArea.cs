@@ -3,7 +3,7 @@ using UnityEngine;
 public class GoalArea : MonoBehaviour
 {
     [SerializeField] private FadeManager fadeManager;
-    [SerializeField] private string nextScene = "Result";
+    //[SerializeField] private string nextScene = "Result";
 
     private void OnTriggerEnter(Collider other)
     {
@@ -14,7 +14,9 @@ public class GoalArea : MonoBehaviour
 
         if (other.CompareTag("Player"))
         {
-            fadeManager.FadeAndLoad(nextScene);
+            //fadeManager.FadeAndLoad(nextScene);
+
+            StageManager.Instance.NextStage();
         }
     }
 }

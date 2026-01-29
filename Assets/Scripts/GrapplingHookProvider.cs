@@ -24,7 +24,7 @@ public class GrapplingHookProvider : LocomotionProvider
     public Transform rightControllerTransform; // 右コントローラーの位置（ロープの始点）
     public LineRenderer lineRenderer;          // ロープ描画用コンポーネント
 
-    [SerializeField]    
+    [SerializeField]
     private InputActionProperty gripAction;    // Gripボタン（サブトリガー）
 
 
@@ -34,7 +34,7 @@ public class GrapplingHookProvider : LocomotionProvider
 
 
     // フックの状態管理
-    private enum HookState { None, Fired, Hooked, Momentum}
+    private enum HookState { None, Fired, Hooked, Momentum }
     private HookState currentState = HookState.None;
 
     private GameObject currentHookInstance; // 現在飛んでいるフックのインスタンス
@@ -48,11 +48,11 @@ public class GrapplingHookProvider : LocomotionProvider
         base.Awake();
         gravityProvider = GetComponentInParent<GravityProvider>();
 
-       
+
         if (lineRenderer != null) lineRenderer.positionCount = 2;
     }
 
-    protected  void Start()
+    protected void Start()
     {
         // XR OriginにあるCharacterControllerを取得
         if (mediator != null && mediator.xrOrigin != null)
@@ -108,7 +108,7 @@ public class GrapplingHookProvider : LocomotionProvider
         if (projectile != null)
         {
             Vector3 launchVelocity = firePoint.forward * launchForce;
-            projectile.Initialize(this, hookableLayers, launchVelocity);
+            //projectile.Initialize( hookableLayers, launchVelocity);
         }
 
         currentState = HookState.Fired;
@@ -221,26 +221,26 @@ public class GrapplingHookProvider : LocomotionProvider
         // 重力を自前で加算
         currentVelocity += Physics.gravity * Time.deltaTime;
 
-            // 空気抵抗
-            currentVelocity *= (1f - (drag * 0.5f) * Time.deltaTime);
+        // 空気抵抗
+        currentVelocity *= (1f - (drag * 0.5f) * Time.deltaTime);
 
-            movement.motion = currentVelocity * Time.deltaTime;
+        movement.motion = currentVelocity * Time.deltaTime;
         if (!TryQueueTransformation(movement))
         {
             Debug.LogWarning("動かない原因: 移動データの登録(Queue)に失敗しました。");
         }
         // 接地したら慣性モード終了
         if (characterController != null && characterController.isGrounded)
-            {
-                // 着地したので通常の操作に戻す
-                ResetHookState();
-            }
-            else
-            {
-                // 空中なのでGravityProviderの干渉を防ぐ
-                if (gravityProvider != null) gravityProvider.ResetFallForce();
-            }
-        
+        {
+            // 着地したので通常の操作に戻す
+            ResetHookState();
+        }
+        else
+        {
+            // 空中なのでGravityProviderの干渉を防ぐ
+            if (gravityProvider != null) gravityProvider.ResetFallForce();
+        }
+
     }
 
     void UpdateRopeVisual(Vector3 targetPos)
