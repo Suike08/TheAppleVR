@@ -13,6 +13,11 @@ public class PlayerController : MonoBehaviour
     }
     ATTRACT_STATE _attState;
 
+    [SerializeField, Header("コントローラー設定")]
+    public GameObject _rightController;
+    public GameObject _leftController;
+
+
     [SerializeField, Header("引力")]
     public float _attraction;
     public float _maxAttraction;
@@ -72,11 +77,11 @@ public class PlayerController : MonoBehaviour
     {
 
         RaycastHit hit;
-        Debug.DrawRay(transform.position, transform.forward * 60, Color.red);
+        //Debug.DrawRay(transform.position, transform.forward * 60, Color.red);
 
 
         // 右クリック押下
-        if (Input.GetMouseButtonDown(1))
+        if (InputManagerLR.ThumbstickR_OnPress())
         {
             switch (_attState)
             {
