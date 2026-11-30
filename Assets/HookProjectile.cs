@@ -3,7 +3,9 @@ using UnityEngine;
 // 飛んでいくフック弾にアタッチするスクリプト
 public class HookProjectile : MonoBehaviour
 {
-    private ActionProvider actionProvider; // 統合されたプロバイダーへの参照
+    // Legacy projectile used by older sample scenes. The current rig uses RayGrappleHook.
+    public System.Action<GameObject, Vector3> Hit;
+    public System.Action Missed;
     private LayerMask hookableLayers;       // 刺さるレイヤー
     private Rigidbody rb;
     private bool hasHit = false;
@@ -13,14 +15,16 @@ public class HookProjectile : MonoBehaviour
         rb = GetComponent<Rigidbody>();
     }
 
-    // 発射時に ActionProvider から呼び出される初期化処理
-    public void Initialize(ActionProvider _provider, LayerMask _layers, Vector3 launchVelocity)
+    // 旧シーン用の物理弾。現在のXR Originのフック判定では使用しない。
+    public void Initialize(LayerMask _layers, Vector3 launchVelocity)
     {
-        actionProvider = _provider;
         hookableLayers = _layers;
 
         if (rb != null)
         {
+            // The scene launches hooks at high speed; discrete detection can skip thin walls.
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.linearVelocity = launchVelocity; // 初速を与える
         }
 
@@ -32,7 +36,7 @@ public class HookProjectile : MonoBehaviour
     // 物理的な衝突時の処理（壁やオブジェクトに当たった時）
     private void OnCollisionEnter(Collision collision)
     {
-        if (hasHit || actionProvider == null) return;
+        if (hasHit) return;
 
         // レイヤー判定：フック可能なレイヤーかチェック
         if (((1 << collision.gameObject.layer) & hookableLayers) != 0)
@@ -42,7 +46,7 @@ public class HookProjectile : MonoBehaviour
         else
         {
             // 刺さらないものに当たったら失敗として消える
-            actionProvider.OnHookMissed();
+            Missed?.Invoke();
             Destroy(gameObject);
         }
     }
@@ -50,7 +54,7 @@ public class HookProjectile : MonoBehaviour
     // トリガー判定（必要に応じて使用）
     private void OnTriggerEnter(Collider other)
     {
-        if (hasHit || actionProvider == null) return;
+        if (hasHit) return;
         if (other.CompareTag("Player")) return;
 
         if (((1 << other.gameObject.layer) & hookableLayers) != 0)
@@ -75,8 +79,8 @@ public class HookProjectile : MonoBehaviour
         transform.position = hitPoint;
         transform.SetParent(hitObject.transform);
 
-        // 3. ActionProvider に通知
+        // 3. 旧シーン側の購読者に通知
         // ここで当たった「GameObject」を渡すことで、相手が弾か壁かを判別させる
-        actionProvider.OnHookHit(hitObject, hitPoint);
+        Hit?.Invoke(hitObject, hitPoint);
     }
 }

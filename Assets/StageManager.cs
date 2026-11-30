@@ -10,8 +10,9 @@ public class StageManager : MonoBehaviour
 
     [Header("プレイヤーの参照")]
     [SerializeField] private GameObject player;
-    [SerializeField]
-    private ActionProvider _actionProvider;
+    [SerializeField] private ActionProvider _actionProvider;
+
+    public float resetHigh = -20f;
 
     private int currentStageIndex = 0;
     private GameObject currentStageObject;
@@ -26,15 +27,17 @@ public class StageManager : MonoBehaviour
         LoadStage(currentStageIndex);
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        if (player.transform.position.y<-5) 
+        if (player.transform.position.y< resetHigh) 
         {
             StageData data = currentStageObject.GetComponent<StageData>();
             if (data != null)
             {
                 player.transform.position = data.StartPosition;
-                _actionProvider.VelocityZero();
+                _actionProvider.VelocityZero(); 
+
+                Debug.Log("プレイヤーが落下したため、スタート地点にリセットされました。");
             }
         }
     }
