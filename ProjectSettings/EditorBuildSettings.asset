@@ -12,9 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/VR_Test.unity
     guid: 4e9fef26e6adb88479ad1b9834a32d94
   - enabled: 1
-    path: Assets/Scenes/VR_Test 1.unity
-    guid: e32e1f42b927d174bbc37fd9ceedbc6e
-  - enabled: 1
     path: Assets/Scenes/Result.unity
     guid: 6a0d683e32f616d4195666d743d90b46
   m_configObjects:
