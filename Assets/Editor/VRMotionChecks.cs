@@ -82,10 +82,10 @@ public static class VRMotionChecks
 
     private static void CheckMarkerProjection()
     {
-        Require(VRHookVisuals.ProjectMarker(new Vector3(10f, 5f, 20f), 1.5f, out Vector3 point), "Forward target hidden");
+        Require(VRHookHUD.ProjectMarker(new Vector3(10f, 5f, 20f), 1.5f, out Vector3 point), "Forward target hidden");
         Require(Vector3.Distance(point, new Vector3(0.75f, 0.375f, 1.5f)) < 0.0001f, "HUD projection misaligned");
-        Require(!VRHookVisuals.ProjectMarker(Vector3.back, 1.5f, out _), "Behind-camera marker visible");
-        Require(!VRHookVisuals.ProjectMarker(Vector3.zero, 1.5f, out _), "Projection divides by zero");
+        Require(!VRHookHUD.ProjectMarker(Vector3.back, 1.5f, out _), "Behind-camera marker visible");
+        Require(!VRHookHUD.ProjectMarker(Vector3.zero, 1.5f, out _), "Projection divides by zero");
     }
 
     private static void CheckMotor()
@@ -115,12 +115,18 @@ public static class VRMotionChecks
             GameObject target = MakeBox(scene, "Hook target", Vector3.forward * 10f);
             target.tag = "attObj";
             target.layer = 10;
-            var right = new RayGrappleHook();
+            var rightHand = new VRHandController(new VRHandBindings { firePoint = player.transform });
+            var right = rightHand.Hook;
             var left = new RayGrappleHook();
             Ray ray = new Ray(Vector3.zero, Vector3.forward);
             physics.Simulate(0.02f);
+            Vector3? preview = rightHand.GetAimPoint(20f, 1 << 10, player.transform);
+            Require(preview.HasValue, "No preview for a valid target");
+            Require(!right.IsAttached, "Preview attaches a hook");
             Require(right.Fire(physics, ray, 20f, 1 << 10, player.transform), "Ray fails to ignore own collider");
             Require(Mathf.Abs(right.Point.z - 9.5f) < 0.01f, "Anchor not at ray surface hit");
+            Require(Vector3.Distance(right.Point, preview.Value) < 0.01f, "Preview and attachment disagree");
+            Require(!rightHand.GetAimPoint(20f, 1 << 10, player.transform).HasValue, "Preview overrides an attached marker");
             Require(left.Fire(physics, ray, 20f, 1 << 10, player.transform), "Second hand cannot attach");
             right.Release();
             Require(left.IsAttached, "Releasing one hook cancels the other");
@@ -129,8 +135,12 @@ public static class VRMotionChecks
             target.transform.position -= Vector3.right * 2f;
             GameObject wall = MakeBox(scene, "Non-hookable wall", Vector3.forward * 5f);
             physics.Simulate(0.02f);
+            Require(!rightHand.GetAimPoint(20f, 1 << 10, player.transform).HasValue, "Preview shows through a solid blocker");
+            Require(!left.TryFindTarget(ray, 20f, 1 << 10, player.transform, out _), "Obstructed aim finds a target");
+            Require(left.IsAttached, "Preview changes an existing attachment");
             Require(!right.Fire(physics, ray, 20f, 1 << 10, player.transform), "Ray passes through solid blocker");
             UnityEngine.Object.DestroyImmediate(wall);
+            Require(!rightHand.GetAimPoint(5f, 1 << 10, player.transform).HasValue, "Preview shows an out-of-range target");
             Require(!right.Fire(physics, ray, 5f, 1 << 10, player.transform), "Out-of-range target accepted");
             Require(!right.Fire(physics, new Ray(Vector3.zero, Vector3.back), 20f, 1 << 10, player.transform), "Miss attaches hook");
             // Fill the initial hit buffer with ignored trigger volumes to exercise overflow handling.

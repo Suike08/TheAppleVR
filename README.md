@@ -29,13 +29,13 @@
 | Jet Response Time | 0.15 | 噴射の立ち上がり・停止までの秒数 |
 | Ground Drag | 6 | 着地後の減衰 |
 
-### 着弾マーク
+### 照準と着弾マーク
 
-`Images/Circle` をプレイヤー用の小さなHUDとして表示します。右手は水色、左手はオレンジです。Rayで確定した着弾点をロープ・引張方向・マークが共用し、対象が動いても追従します。解除・失敗・復帰時に消え、背後の地点も表示しません。
+`Images/Circle` をプレイヤー用の小さなHUDとして表示します。右手は水色、左手はオレンジです。フックを接続していない間は、コントローラーで狙っている接続可能な地点に小さく半透明のマークが出ます。接続するとマークが大きくなり、ロープと同じ着弾点に固定されます。対象が動くと、ロープ・引張方向・マークも追従します。解除後は照準表示に戻ります。
 
 マークは壁面ではなくカメラ前方のUI面に投影し、深度テストを無効にした専用シェーダーで描画します。このため壁に埋まらず、接続地点が遮蔽物の裏に回っても表示されます。VRのHUDとして方向を示す方式で、実際の着弾点と同じ奥行きに置く表示ではありません。
 
-Canvas一つとImage二枚を起動時に生成し、射線チェックは発射時だけです。UI用のRaycasterや追加カメラは使用しません。`Marker Distance`・`Marker Size` と左右の色は Inspector で調整できます。
+Canvas一つとImage二枚を起動時に生成します。照準と発射には同じ射程・遮蔽ルールを使います。`Marker Distance`・`Marker Size` と左右の色は Inspector で調整できます。
 
 別シーンに導入する場合は両手の `Controller`・`Fire Point`・入力と、`Visuals` の `Marker Sprite`・`Marker Shader` を設定してください。両手の入力はXRのGripButton／TriggerButtonが初期値です。左の `Rope` が空、または右と同じ参照なら、右の描画設定から左専用ロープを起動時に生成します。
 
@@ -43,20 +43,20 @@ Canvas一つとImage二枚を起動時に生成し、射線チェックは発射
 
 | ファイル | 担当 |
 | --- | --- |
-| `Assets/ActionProvider.cs` | XR Toolkitへの移動適用・各処理の呼び出し・復帰時リセット |
-| `Assets/Scripts/Locomotion/VRHandController.cs` | 左右の入力、入力Actionの有効化、各手の状態 |
-| `Assets/Scripts/Locomotion/RayGrappleHook.cs` | Rayの遮蔽判定・接続・解除・動く対象への追従 |
-| `Assets/Scripts/Locomotion/VRFlightMotor.cs` | 加速・慣性・重力・減衰・速度上限 |
-| `Assets/Scripts/Locomotion/VRHookVisuals.cs` | 左右ロープとCircleのHUD |
+| `Assets/Scripts/Input/VRHandInput.cs` | グリップとトリガーの読み取り、入力アクションの管理 |
+| `Assets/Scripts/Flight/ActionProvider.cs` | XR Toolkitへの移動適用、各処理の呼び出し、復帰時のリセット |
+| `Assets/Scripts/Flight/VRHandController.cs` | 左右の手ごとのフックと噴射の状態 |
+| `Assets/Scripts/Flight/VRFlightMotor.cs` | 加速、慣性、重力、減衰、速度上限 |
+| `Assets/Scripts/Grapple/` | フックの照準・接続判定、動く対象への追従、左右のロープ描画 |
+| `Assets/Scripts/PlayerHUD/` | 照準と着弾マーク、手元メニュー、カメラ追従UI |
+| `Assets/Scripts/XR/` | ヘッドセットの姿勢追跡とEditor用シミュレーター |
+| `Assets/Scripts/Stage/` | ステージ管理、開始位置、ゴール判定 |
+| `Assets/Scripts/UI/` | 開始・終了ボタン、画面フェード、リザルト画面からの復帰 |
 
-分離したクラスは `ActionProvider` が保持する通常のC#オブジェクトです。追加のMonoBehaviourをPrefabに並べる必要はありません。
-
-XR Origin Prefabから、無効だった旧 `RepulseProvider`・`GrapplingHookProvider` と実処理のない `PlayerStageManager` を外しています。XRの追跡・入力管理・CharacterController・Mediator・BodyTransformer・GravityProviderは維持しています。`StageManager` から呼ぶ `VelocityZero()` も維持しています。
-
-旧 `VR_Test 1` からの参照を壊さないため、旧移動スクリプトとBulletのアセット自体は残しています。現在のXR Originの飛行処理では使用しません。Bulletの物理コールバックも `ActionProvider` から切り離しました。
+`ActionProvider` が入力、飛行、HUD、ロープ描画のクラスを初期化します。`StageManager` は復帰時に `ActionProvider.VelocityZero()` を呼び出します。
 
 ### 確認
 
-Unity の `Tools > Validate VR Motion` で数値計算、別Physics Scene内のRay命中・遮蔽・射程・自己Collider除外・移動対象追従・左右独立、および入力リセットの回帰チェックを実行できます。
+Unity の `Tools > Validate VR Motion` で数値計算、別Physics Scene内のRay命中・遮蔽・射程・自己Collider除外・移動対象追従・左右独立、照準と着弾点の一致、および入力リセットの回帰チェックを実行できます。
 実機では「横移動中のフック着弾」「解除後の飛行」「フックと噴射の併用」「支点通過」「着地・復帰」を確認してください。
 

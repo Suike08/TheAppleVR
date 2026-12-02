@@ -97,7 +97,6 @@ GameObject:
   - component: {fileID: 7811497062109776187}
   - component: {fileID: 540683088975479807}
   - component: {fileID: 4662580558719487722}
-  - component: {fileID: 5447959711934156883}
   m_Layer: 0
   m_Name: Bullet 1
   m_TagString: pullObj
@@ -169,15 +168,3 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 3
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &5447959711934156883
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5665866039427501413}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 391f866d208a22947b4f44c9fc635dde, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
