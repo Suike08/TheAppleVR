@@ -55,8 +55,5 @@ Canvas一つとImage二枚を起動時に生成します。照準と発射には
 
 `ActionProvider` が入力、飛行、HUD、ロープ描画のクラスを初期化します。`StageManager` は復帰時に `ActionProvider.VelocityZero()` を呼び出します。
 
-### 確認
 
-Unity の `Tools > Validate VR Motion` で数値計算、別Physics Scene内のRay命中・遮蔽・射程・自己Collider除外・移動対象追従・左右独立、照準と着弾点の一致、および入力リセットの回帰チェックを実行できます。
-実機では「横移動中のフック着弾」「解除後の飛行」「フックと噴射の併用」「支点通過」「着地・復帰」を確認してください。
 
